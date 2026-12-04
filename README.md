@@ -52,3 +52,56 @@ Usage
 ```
 python3 tracker.py
 ```
+
+JSON Feed
+---------
+make_json.py writes a public JSON feed of games for sites and apps that show them. It reads the
+files tracker.py writes (gamelist.txt and tracker/archive_data) and writes:
+
+*    tracker/games.json - every confirmed game, keyed by game ID
+*    tracker/archive.json - the 100 most recently archived games, newest first
+*    tracker/archive_json/game-*.json - one file per archived game, named like its page in
+     tracker/archive
+
+Run it from the folder tracker.py runs in, or give that folder as an argument. It runs once, or
+keeps running with --every. It only needs Python 3.8 or later.
+
+```
+python3 make_json.py /path/to/tracker/folder --every 5
+```
+
+To run its tests: `python3 -m unittest test_make_json`
+
+The feed never includes an IP address or port. Each game is rebuilt from a list of allowed fields,
+and anything in a game or team name shaped like an IPv4 address is dropped.
+
+Each game has:
+
+```
+game_id        game ID chosen by the host
+game           "D1" or "D2"
+game_name      game name
+mission_title  mission title
+mission_name   mission file name
+level_num      level number
+level_time     host's level time in seconds (the game only updates it when someone joins)
+mode           0 Anarchy, 1 Team Anarchy, 2 Robot Anarchy, 3 Cooperative,
+               4 Capture the Flag, 5 Hoard, 6 Team Hoard, 7 Bounty
+status         0 Menu, 1 Playing, 2 Browsing, 3 Waiting, 4 Starting, 5 End Level
+num_players    players in the game
+max_players    most players the game takes
+joinable       true when open to join, false when closed or refusing players
+kill_goal      kill goal, 0 for none
+team_game      true for team games
+teams          team games: [{"name", "kills"}, ...] for teams 0 and 1, otherwise null
+start_time     approximate start time (Unix seconds), null until the game starts
+players        [{"name", "color", "team", "kills", "deaths", "kill_table", "connected"}, ...]
+archive_time   archived games: when the game ended (Unix seconds)
+page, json     archived games: its page and JSON file, relative to tracker/
+```
+
+level_time, teams and players need a full game info response, so they stay null or empty until the
+tracker gets one. color is the player's ship color as #RRGGBB (the team's color in team games).
+team is 0 or 1 in team games, otherwise null. kill_table[n] is how many times the player killed
+players[n]. connected is false for a player who left. Both files have a "generated" time (Unix
+seconds), and games.json also has "tracker_time", the last time tracker.py wrote gamelist.txt.
