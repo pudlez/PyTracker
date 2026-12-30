@@ -582,8 +582,10 @@ def build_html_detailed_stats(data, mode):
 
         if sub_proto < 5:
             html_output += '<br><b>Retro Homing: </b>{0}'.format('Y' if data['constant_homing_speed'] else 'N')
-        else:
+        elif sub_proto == 5:
             html_output += '<br><b>Confirmed Sparks: </b>{0}'.format('Y' if data['remote_hit_spark'] else 'N')
+        else:
+            html_output += '<br><b>New Spawns: </b>{0}'.format('Y' if data['new_spawn_algorithm'] else 'N')
 
         html_output += '<br><b>Custom Mods: </b>{0}'.format('Y' if data['allow_custom_models_textures'] else 'N')
 
@@ -597,6 +599,8 @@ def build_html_detailed_stats(data, mode):
 
         if data['version'] == 2:
             html_output += '<br><b>No Splash Gauss: </b>{0}'.format('Y' if data['disable_gauss_splash'] else 'N')
+            if sub_proto >= 6:
+                html_output += '<br><b>Rebalanced Weap: </b>{0}'.format('Y' if data['rebalanced_weapons'] else 'N')
 
         # end column
         html_output += '</td>'

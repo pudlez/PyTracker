@@ -270,15 +270,18 @@ def dxx_process_game_info_response(data, version, proto):
         if dxx_proto_is_redux(proto):
             sub_proto = proto % 1000;
             redux_settings_offset = settings_offset + (153 if version == 2 else 150)
+            redux_settings_offset2 = redux_settings_offset + (8 if version == 2 else 7)
             game_data['homing_update_rate'] = unpacked_data[redux_settings_offset]
             game_data['constant_homing_speed'] = unpacked_data[redux_settings_offset+1] if sub_proto < 5 else False
-            game_data['remote_hit_spark'] = unpacked_data[redux_settings_offset+1] if sub_proto >= 5 else False
+            game_data['remote_hit_spark'] = unpacked_data[redux_settings_offset+1] if sub_proto == 5 else sub_proto >= 5
             game_data['allow_custom_models_textures'] = unpacked_data[redux_settings_offset+2]
             game_data['reduced_flash'] = unpacked_data[redux_settings_offset+3]
+            game_data['new_spawn_algorithm'] = unpacked_data[redux_settings_offset2] if sub_proto >= 6 else False
             if version == 1:
                 game_data['gauss_ammo_style'] = unpacked_data[redux_settings_offset+4]
             else:
                 game_data['disable_gauss_splash'] = unpacked_data[redux_settings_offset+4]
+                game_data['rebalanced_weapons'] = unpacked_data[redux_settings_offset+7] if sub_proto >= 6 else False
 
         # player data offsets
         player_step = 0
